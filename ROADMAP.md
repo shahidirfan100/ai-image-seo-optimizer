@@ -27,3 +27,10 @@ These are published descriptions and rounded install bands observed on the revie
 - **FAQ to answer** — Which image details go to my provider, and how can I restore a caption?
 
 After the listing is verified, record the first 20 WordPress.org results for “WordPress alt text with my own API key” in the same locale each week for eight weeks. Record absence as outside the first 20. Keep the slug fixed. Compare four weeks before and after the description change, log release dates and track the public install band. Treat 10+ active installs as a planning target, not a prediction. If visibility improves without a band change, observe five first-time users attempting the pictured task before adding features.
+
+## Pre-release browser and security gate (December 2026)
+
+- The WordPress browser QA workflow is required before a release. It runs official Plugin Check, PHP lint, version/readme parity and installs a clean plugin ZIP on minimum WordPress 6.2 / PHP 8.0 and current WordPress 7.2 / PHP 8.5. It checks Chromium's DevTools console, network response errors and uncaught exceptions, layout at 1440/782/375 px, keyboard navigation, WCAG accessibility checks, browser timing, PHP debug messages and deactivation cleanup.
+- Use local synthetic provider responses and synthetic images only: missing/invalid configuration, settings save-and-test, key masking/retention, queue processing, decorative image skip, explicit regeneration and restoration, unchanged file URL, frontend ALT sync and admin asset isolation. Do not send images or secrets to OpenRouter/NVIDIA from CI.
+- Media mutations require the attachment's own `edit_post` capability in addition to upload permission. Regression coverage exercises a lower-privilege author and confirms that bulk processing cannot modify another user's images.
+- Evidence is uploaded, including screenshots, traces, PHP logs and browser diagnostics. Actual inference quality, production performance and the WordPress.org publication status remain separate release checks.

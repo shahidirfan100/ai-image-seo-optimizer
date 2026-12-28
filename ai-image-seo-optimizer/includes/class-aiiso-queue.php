@@ -58,7 +58,7 @@ final class AIISO_Queue {
         }
 
         $count = 0;
-        foreach ( $ids as $id ) { if ( self::enqueue( (int) $id, $force ) ) { $count++; } }
+        foreach ( $ids as $id ) { if ( current_user_can( 'edit_post', (int) $id ) && self::enqueue( (int) $id, $force ) ) { $count++; } }
         return $count;
     }
 }
