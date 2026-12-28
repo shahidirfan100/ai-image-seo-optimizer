@@ -2,7 +2,7 @@
 Contributors: shahidirfan
 Tags: image seo, alt text, ai, openrouter, media library
 Requires at least: 6.2
-Tested up to: 7.0
+Tested up to: 7.2
 Requires PHP: 8.0
 Stable tag: 1.3.1
 License: GPLv2 or later

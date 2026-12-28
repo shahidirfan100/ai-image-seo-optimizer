@@ -168,7 +168,7 @@ final class AIISO_Admin {
                         <div><span class="aiiso-section-kicker">SETUP</span><h2><?php echo 100 === $setup_pct ? 'Ready to optimize' : 'Finish setup'; ?></h2></div>
                         <span class="aiiso-score-pill"><?php echo esc_html( $done . '/' . count( $setup_items ) ); ?> complete</span>
                     </div>
-                    <div class="aiiso-progress-track" aria-label="Setup completion"><span style="width:<?php echo esc_attr( $setup_pct ); ?>%"></span></div>
+                    <div class="aiiso-progress-track" role="progressbar" aria-label="Setup completion" aria-valuemin="0" aria-valuemax="100" aria-valuenow="<?php echo esc_attr( $setup_pct ); ?>"><span style="width:<?php echo esc_attr( $setup_pct ); ?>%"></span></div>
                     <div class="aiiso-checklist">
                         <?php foreach ( $setup_items as $item ) : ?>
                             <a href="<?php echo esc_url( admin_url( 'admin.php?page=' . $item[3] ) ); ?>" class="aiiso-check-item <?php echo $item[0] ? 'is-done' : ''; ?>">
@@ -275,8 +275,10 @@ final class AIISO_Admin {
                                 <?php if ( $suggest ) : ?><div class="aiiso-meta-block aiiso-filename"><span>Filename suggestion</span><code><?php echo esc_html( $suggest ); ?></code></div><?php endif; ?>
                                 <?php if ( $model ) : ?><div class="aiiso-model-line"><span class="dashicons dashicons-superhero-alt" aria-hidden="true"></span><?php echo esc_html( $model ); ?></div><?php endif; ?>
                                 <div class="aiiso-card-actions">
+                                    <?php if ( self::can_edit_image( $id ) ) : ?>
                                     <a class="button button-primary" href="<?php echo esc_url( $process ); ?>">Generate / Regenerate</a>
                                     <?php if ( get_post_meta( $id, '_aiiso_backup_v1', true ) ) : ?><a class="button" href="<?php echo esc_url( $restore ); ?>">Restore</a><?php endif; ?>
+                                    <?php endif; ?>
                                 </div>
                             </div>
                         </article>
@@ -496,9 +498,14 @@ final class AIISO_Admin {
         self::redirect( 'aiiso-settings' );
     }
 
+    private static function can_edit_image( int $id ): bool {
+        $post = get_post( $id );
+        return $post && 'attachment' === $post->post_type && str_starts_with( (string) $post->post_mime_type, 'image/' ) && current_user_can( 'upload_files' ) && current_user_can( 'edit_post', $id );
+    }
+
     public static function process_one(): void {
         $id = absint( wp_unslash( $_GET['attachment_id'] ?? 0 ) );
-        if ( ! current_user_can( 'upload_files' ) ) { wp_die( esc_html__( 'Forbidden', 'ai-image-seo-optimizer' ) ); }
+        if ( ! self::can_edit_image( $id ) ) { wp_die( esc_html__( 'Forbidden', 'ai-image-seo-optimizer' ), '', array( 'response' => 403 ) ); }
         check_admin_referer( 'aiiso_process_' . $id );
         AIISO_Queue::enqueue( $id, true );
         self::redirect( 'aiiso-library', 'Image queued for AI regeneration.' );
@@ -506,7 +513,7 @@ final class AIISO_Admin {
 
     public static function restore(): void {
         $id = absint( wp_unslash( $_GET['attachment_id'] ?? 0 ) );
-        if ( ! current_user_can( 'upload_files' ) ) { wp_die( esc_html__( 'Forbidden', 'ai-image-seo-optimizer' ) ); }
+        if ( ! self::can_edit_image( $id ) ) { wp_die( esc_html__( 'Forbidden', 'ai-image-seo-optimizer' ), '', array( 'response' => 403 ) ); }
         check_admin_referer( 'aiiso_restore_' . $id );
         AIISO_Processor::restore( $id );
         self::redirect( 'aiiso-library', 'Previous metadata restored.' );
@@ -547,7 +554,7 @@ final class AIISO_Admin {
     public static function handle_media_bulk( string $redirect, string $action, array $ids ): string {
         if ( 'aiiso_generate' !== $action ) { return $redirect; }
         if ( ! current_user_can( 'upload_files' ) ) { return $redirect; }
-        $n = 0; foreach ( $ids as $id ) { if ( AIISO_Queue::enqueue( (int) $id, false ) ) { $n++; } }
+        $n = 0; foreach ( $ids as $id ) { if ( self::can_edit_image( (int) $id ) && AIISO_Queue::enqueue( (int) $id, false ) ) { $n++; } }
         return add_query_arg( 'aiiso_queued', $n, $redirect );
     }
 
