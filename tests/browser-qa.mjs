@@ -10,10 +10,15 @@ const root = process.env.WP_ROOT;
 const wp = (...args) => execFileSync('wp', ['--path=' + root, ...args], { encoding: 'utf8' }).trim();
 const evalWp = (code) => wp('eval', code);
 function runQueue() {
-  const events = JSON.parse(wp('cron', 'event', 'list', '--fields=hook', '--format=json'));
-  const pending = events.filter(event => event.hook === 'aiiso_process_attachment');
-  assert.ok(pending.length > 0 && pending.length <= 3, 'Expected bounded fixture queue');
-  for (const _ of pending) wp('cron', 'event', 'run', 'aiiso_process_attachment');
+  const pending = () => JSON.parse(wp('cron', 'event', 'list', '--fields=hook', '--format=json')).filter(event => event.hook === 'aiiso_process_attachment').length;
+  let count = pending();
+  assert.ok(count > 0 && count <= 3, 'Expected bounded fixture queue');
+  while (count > 0) {
+    wp('cron', 'event', 'run', 'aiiso_process_attachment');
+    const remaining = pending();
+    assert.ok(remaining < count, 'Scheduled callback did not consume queue event');
+    count = remaining;
+  }
 }
 const fixture = JSON.parse(wp('option', 'get', 'aiiso_ci_fixture', '--format=json'));
 const require = createRequire(import.meta.url);

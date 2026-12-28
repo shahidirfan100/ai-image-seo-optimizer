@@ -168,7 +168,7 @@ final class AIISO_Admin {
                         <div><span class="aiiso-section-kicker">SETUP</span><h2><?php echo 100 === $setup_pct ? 'Ready to optimize' : 'Finish setup'; ?></h2></div>
                         <span class="aiiso-score-pill"><?php echo esc_html( $done . '/' . count( $setup_items ) ); ?> complete</span>
                     </div>
-                    <div class="aiiso-progress-track" aria-label="Setup completion"><span style="width:<?php echo esc_attr( $setup_pct ); ?>%"></span></div>
+                    <div class="aiiso-progress-track" role="progressbar" aria-label="Setup completion" aria-valuemin="0" aria-valuemax="100" aria-valuenow="<?php echo esc_attr( $setup_pct ); ?>"><span style="width:<?php echo esc_attr( $setup_pct ); ?>%"></span></div>
                     <div class="aiiso-checklist">
                         <?php foreach ( $setup_items as $item ) : ?>
                             <a href="<?php echo esc_url( admin_url( 'admin.php?page=' . $item[3] ) ); ?>" class="aiiso-check-item <?php echo $item[0] ? 'is-done' : ''; ?>">

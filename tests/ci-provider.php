@@ -1,6 +1,13 @@
 <?php
 // CI-only provider fixture; no requests are sent to the real inference services.
 add_filter( 'pre_http_request', static function ( $pre, $args, $url ) {
+    // WordPress core checks must be deterministic as well; return empty update inventories.
+    if ( 'api.wordpress.org' === wp_parse_url( $url, PHP_URL_HOST ) ) {
+        $path = (string) wp_parse_url( $url, PHP_URL_PATH );
+        if ( 0 === strpos( $path, '/plugins/update-check/' ) || 0 === strpos( $path, '/themes/update-check/' ) || 0 === strpos( $path, '/core/version-check/' ) ) {
+            return array( 'headers' => array(), 'body' => '{"plugins":{},"themes":{},"no_update":{},"translations":[],"offers":[]}', 'response' => array( 'code' => 200, 'message' => 'OK' ), 'cookies' => array(), 'filename' => null );
+        }
+    }
     if ( ! in_array( $url, array( 'https://openrouter.ai/api/v1/chat/completions', 'https://integrate.api.nvidia.com/v1/chat/completions' ), true ) ) {
         return $pre;
     }
